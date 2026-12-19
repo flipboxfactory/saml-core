@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace flipbox\saml\core\tests;
 
+use CraftCms\Cms\License\LicenseInfoRefresh;
 use CraftCms\Cms\Plugin\Plugins;
 use CraftCms\Cms\Plugin\Testing\PluginTestCase;
 use CraftCms\Cms\User\Models\User;
@@ -29,6 +30,11 @@ abstract class TestCase extends PluginTestCase
         );
 
         $this->plugin()->loadSaml2Container();
+
+        // Installing and loading the plugins queues a license info refresh, which the first request in the test would
+        // send to the Craft API when it terminates. Its `Session::save()` re-saves the session after `StartSession`
+        // has, ageing the flash data, so the request's validation errors and old input are lost.
+        $this->app->make(LicenseInfoRefresh::class)->cancel();
     }
 
     /**
