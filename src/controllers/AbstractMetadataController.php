@@ -15,6 +15,7 @@ use flipbox\saml\core\controllers\cp\view\AbstractController;
 use flipbox\saml\core\controllers\cp\view\metadata\AbstractEditController;
 use flipbox\saml\core\controllers\cp\view\metadata\VariablesTrait;
 use flipbox\saml\core\exceptions\InvalidMetadata;
+use flipbox\saml\core\helpers\MappingHelper;
 use flipbox\saml\core\helpers\SerializeHelper;
 use flipbox\saml\core\models\GroupOptions;
 use flipbox\saml\core\models\MetadataOptions;
@@ -79,7 +80,7 @@ abstract class AbstractMetadataController extends AbstractController implements 
         $providerRecord->setMetadataModel($provider->getMetadataModel());
 
 
-        if (!$this->getPlugin()->getProvider()->save($providerRecord)) {
+        if ($providerRecord->hasErrors() || !$this->getPlugin()->getProvider()->save($providerRecord)) {
             return $this->renderTemplate(
                 $this->getPlugin()->getEditProvider()->getTemplateIndex() . AbstractEditController::TEMPLATE_INDEX . DIRECTORY_SEPARATOR . 'edit',
                 array_merge(
@@ -249,9 +250,7 @@ abstract class AbstractMetadataController extends AbstractController implements 
             ])) {
                 $record->setSite($site);
             } else {
-                // @todo add
-                var_dump('wat?');
-                exit;
+                $record->addError('site', Craft::t($plugin->getHandle(), 'Site not found.'));
             }
         }
 
@@ -269,6 +268,18 @@ abstract class AbstractMetadataController extends AbstractController implements 
             $record->setMapping(
                 $mapping
             );
+
+            $unsupported = MappingHelper::unsupportedProperties(
+                $mapping,
+                $plugin->getMyType() === SettingsInterface::IDP
+            );
+            if ($unsupported) {
+                $record->addError('mapping', Craft::t(
+                    $plugin->getHandle(),
+                    'Unsupported Craft User Property: {properties}. Choose a property or field from the list.',
+                    ['properties' => implode(', ', $unsupported)]
+                ));
+            }
         }
 
         $record->providerType = $providerType;

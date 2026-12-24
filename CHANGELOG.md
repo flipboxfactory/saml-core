@@ -1,5 +1,9 @@
 Changelog
 =========
+# Unreleased
+## Fixed
+- Saving a provider now rejects a mapping whose Craft User Property isn't one the control panel offers (a native property from the list or a custom field in the user field layout), instead of storing it. The error names the unsupported values. Providers saved with such a mapping, such as `id` or `uid` from older SP versions, show the error the next time they're saved ([saml-sp#283](https://github.com/flipboxfactory/saml-sp/issues/283))
+- Saving a provider with a site that doesn't exist shows a validation error instead of printing debug output and stopping
 # 5.0.13 2026-11-18
 ## Fixed
 - Saving the plugin settings page no longer removes the plugin's other settings from project config on Craft 5.8.22+ / 4.16.18+, which only save the settings they're given ([saml-sp#262](https://github.com/flipboxfactory/saml-sp/issues/262))
