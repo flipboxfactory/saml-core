@@ -1,6 +1,6 @@
 Changelog
 =========
-# Unreleased
+# 5.0.14 2026-12-30
 ## Fixed
 - Saving a provider now rejects a mapping whose Craft User Property isn't one the control panel offers (a native property from the list or a custom field in the user field layout), instead of storing it. The error names the unsupported values. Providers saved with such a mapping, such as `id` or `uid` from older SP versions, show the error the next time they're saved ([saml-sp#283](https://github.com/flipboxfactory/saml-sp/issues/283))
 - Saving a provider with a site that doesn't exist shows a validation error instead of printing debug output and stopping
